@@ -1,0 +1,51 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.3.5'
+    id 'io.spring.dependency-management' version '1.1.6'
+}
+
+group = 'com.swe307'
+version = '1.0.0'
+description = 'Study place reservation: PostgreSQL + Redis cache + Hadoop HDFS + Ollama (llama3.2)'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+ext {
+    hadoopVersion = '3.3.6'
+}
+
+dependencies {
+    // REST
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+
+    // JPA / Hibernate + PostgreSQL
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    runtimeOnly 'org.postgresql:postgresql'
+
+    // Spring Cache soyutlaması (@Cacheable vb.) + Redis (Lettuce istemcisi)
+    implementation 'org.springframework.boot:spring-boot-starter-cache'
+    implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+
+    // Hadoop HDFS istemcisi. "Shaded" client-api / client-runtime kullanılır:
+    // klasik hadoop-client'ın getirdiği log4j/slf4j/servlet/jersey çakışmalarını önler.
+    implementation "org.apache.hadoop:hadoop-client-api:${hadoopVersion}"
+    implementation "org.apache.hadoop:hadoop-client-runtime:${hadoopVersion}"
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
