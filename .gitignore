@@ -5,3 +5,6 @@ frontend/dist/
 .idea/
 .vscode/
 *.log
+bin/
+out/
+.DS_Store
